@@ -36,6 +36,10 @@ class UserResponse(BaseModel):
     email: EmailStr
     full_name: str 
 
+class UserSummary(BaseModel):
+    id : int 
+    full_name : str 
+
 
 class UserChangePassword(BaseModel):
     current_password: str = Field(

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Query, status, Path
 from app.services.task_service import TaskService
 from app.schemas.task_schema import (
     TaskCreate,
@@ -7,6 +7,7 @@ from app.schemas.task_schema import (
     TaskUpdate
 )
 from typing import List
+from app.schemas.task_schema import TaskStatus
 
 router = APIRouter(
     prefix="/tasks",
@@ -21,9 +22,10 @@ service = TaskService()
     status_code=status.HTTP_200_OK
 )
 async def get_tasks(
-    status_filter: str | None = Query(
+    status_filter: TaskStatus | None = Query(
         default = None,
-        alias = "status"
+        alias = "status",
+        description="show tasks having status : "
     )
 ):
     tasks = service.get_tasks()
@@ -44,7 +46,11 @@ async def get_tasks(
     status_code=status.HTTP_200_OK
 )
 async def get_task(
-    task_id: int
+    task_id: int = Path(
+        ..., 
+        ge=1,
+        description="task_id"
+    )
 ):
     return service.get_task(task_id)
 
@@ -66,8 +72,12 @@ async def create_task(
     status_code=status.HTTP_200_OK
 )
 async def update_task(
-    task_id: int, 
-    task_data: TaskUpdate
+    task_data: TaskUpdate,
+    task_id: int = Path(
+        ..., 
+        ge=1,
+        description="task_id"
+    )
 ):
     return service.update_task(task_id, task_data)
 
@@ -78,8 +88,12 @@ async def update_task(
     status_code=status.HTTP_200_OK
 )
 async def patch_task(
-    task_id: int, 
-    task_data: TaskPatch
+    task_data: TaskPatch, 
+    task_id: int = Path(
+        ..., 
+        ge=1,
+        description="task_id"
+    )
 ):
     return service.patch_task(task_id, task_data)
 
@@ -88,6 +102,10 @@ async def patch_task(
     status_code=status.HTTP_204_NO_CONTENT
 )
 async def delete_task(
-    task_id: int
+    task_id: int = Path(
+        ..., 
+        ge=1,
+        description="task_id"
+    )
 ):
     service.delete_task(task_id)
