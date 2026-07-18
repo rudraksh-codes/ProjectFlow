@@ -1,10 +1,15 @@
-from fastapi import APIRouter, status, Query, Response, Path, Body
+from fastapi import APIRouter, status, Query, Response, Path, Body, Depends
 from app.services.project_service import ProjectService
 from app.schemas.project_schema import (ProjectCreate,
                                         ProjectUpdate,
                                         ProjectPatch,
                                         ProjectResponse)
+from app.core.dependencies import (
+    get_current_active_user, 
+    get_admin_check
+)
 from typing import List
+
 
 router = APIRouter(
     prefix="/projects",
@@ -12,6 +17,16 @@ router = APIRouter(
 )
 
 service = ProjectService()
+
+@router.get("/demo-cache")
+def dependency_cache_demo(
+    current_user = Depends(get_current_active_user),
+    is_admin = Depends(get_admin_check)
+):
+    return{
+        "user": current_user,
+        "admin": is_admin
+    }
 
 @router.get("/", response_model=List[ProjectResponse],
             status_code=status.HTTP_200_OK)
@@ -22,7 +37,8 @@ async def get_projects(
         le=100,
         description="Number of projects to skip in the start."
     ),
-    limit: int = Query(default=10, ge=1, le=100, description="Maximum number of projects to return")
+    limit: int = Query(default=10, ge=1, le=100, description="Maximum number of projects to return"),
+    current_user = Depends(get_current_active_user)
 ):
     
     projects = service.get_projects()
@@ -40,7 +56,8 @@ async def get_project(
         ..., 
         ge=1,
         description="Project ID"
-    )
+    ),
+    current_user=Depends(get_current_active_user)
 ):
     return service.get_project(project_id)
 
@@ -55,7 +72,8 @@ async def create_project(
         ..., 
         description="Project details", 
 
-    )
+    ),
+    current_user = Depends(get_current_active_user)
 ):
     return service.create_project(project)
 
@@ -70,7 +88,8 @@ async def update_project(
         ..., 
         ge=1,
         description="Project ID"
-    )
+    ),
+    current_user = Depends(get_current_active_user)
 ):
     return service.update_project(project_id, project) 
 
@@ -85,7 +104,8 @@ async def patch_project(
         ..., 
         ge=1,
         description="Project ID"
-    )  
+    ),
+    current_user = Depends(get_current_active_user)
 ):
     return service.patch_project(project_id, project)
 
@@ -99,6 +119,7 @@ async def delete_project(
         ..., 
         ge=1,
         description="Project ID"
-    )
+    ),
+    current_user = Depends(get_current_active_user)
 ):
     service.delete_project(project_id)

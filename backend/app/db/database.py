@@ -1,11 +1,22 @@
-from sqlalchemy.ext.asyncio import create_async_engine
+class FakeDatabase:
+    def __init__(self):
+        self.connection = "connected"
 
-from app.core.config import settings
+def get_db():
+    """
+    Dependency that provides a database session object and then closes the connection also.
+    SQLAlchemy session...
 
-engine = create_async_engine(
-    settings.DATABASE_URL,
-    echo = True,
-    future = True
-)
+    this dependency is going to be injected into the endpoints...
+    and automatically handles cleanup when using yield.
+    """
+
+    db = FakeDatabase() #creating the SessionLocal() object
+    
+    try:
+        yield db #yield from that SessionLocal() database
+
+    finally:
+        print("Database connection closed") #finally close the session
 
 

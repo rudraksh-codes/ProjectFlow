@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Query, status, Path
+from fastapi import APIRouter, Query, status, Path, Depends
 from app.services.task_service import TaskService
 from app.schemas.task_schema import (
     TaskCreate,
@@ -8,6 +8,7 @@ from app.schemas.task_schema import (
 )
 from typing import List
 from app.schemas.task_schema import TaskStatus
+from app.core.dependencies import get_current_active_user
 
 router = APIRouter(
     prefix="/tasks",
@@ -26,7 +27,8 @@ async def get_tasks(
         default = None,
         alias = "status",
         description="show tasks having status : "
-    )
+    ),
+    current_user = Depends(get_current_active_user)
 ):
     tasks = service.get_tasks()
 
@@ -50,7 +52,8 @@ async def get_task(
         ..., 
         ge=1,
         description="task_id"
-    )
+    ),
+    current_user = Depends(get_current_active_user)
 ):
     return service.get_task(task_id)
 
@@ -61,7 +64,8 @@ async def get_task(
     status_code=status.HTTP_201_CREATED
 )
 async def create_task(
-    task_data: TaskCreate
+    task_data: TaskCreate,
+    current_user = Depends(get_current_active_user)
 ):
     return service.create_task(task_data)
 
@@ -77,7 +81,8 @@ async def update_task(
         ..., 
         ge=1,
         description="task_id"
-    )
+    ),
+    current_user = Depends(get_current_active_user)
 ):
     return service.update_task(task_id, task_data)
 
@@ -93,7 +98,8 @@ async def patch_task(
         ..., 
         ge=1,
         description="task_id"
-    )
+    ),
+    current_user = Depends(get_current_active_user)
 ):
     return service.patch_task(task_id, task_data)
 
@@ -106,6 +112,7 @@ async def delete_task(
         ..., 
         ge=1,
         description="task_id"
-    )
+    ),
+    current_user = Depends(get_current_active_user)
 ):
     service.delete_task(task_id)
