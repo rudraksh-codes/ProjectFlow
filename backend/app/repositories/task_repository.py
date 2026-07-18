@@ -38,6 +38,8 @@ class TaskRepository:
         task["status"] = task_data["status"]
         task["project_id"] = task_data["project_id"]
 
+        return task
+
     def patch(self, task_id: int, task_data: dict):
         task = self.get_by_id(task_id)
 
@@ -45,6 +47,8 @@ class TaskRepository:
             return None 
         
         task.update(task_data)
+
+        return task
 
     def delete(self, task_id):
         task = self.get_by_id(task_id)

@@ -6,6 +6,12 @@ from app.routers.auth_router import router as auth_router
 from app.routers.user_router import router as user_router 
 from app.routers.comment_router import router as comment_router 
 
+from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
+
+app = FastAPI(docs_url=None)
+
+
 app = FastAPI(
     title="ProjectFlow API's",
     version="2.0.0",
