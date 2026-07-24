@@ -5,3 +5,12 @@ from .comment import Comment
 from .attachment import Attachment
 
 
+__all__ = [
+    "User",
+    "Project",
+    "Task",
+    "Comment",
+    "Attachment"
+]
+
+

@@ -1,22 +1,45 @@
-class FakeDatabase:
-    def __init__(self):
-        self.connection = "connected"
+#load .env variables
+import os 
+from dotenv import load_dotenv
 
-def get_db():
+load_dotenv() 
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+
+#create async engine
+from sqlalchemy.ext.asyncio import create_async_engine 
+
+engine = create_async_engine(
+    DATABASE_URL,
+    echo = True,
+    future = True
+)
+
+
+#create Async Session 
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import sessionmaker
+
+AsyncSessionLocal = sessionmaker(
+    bind = engine,
+    class_= AsyncSession,
+    expire_on_commit= False
+)
+
+
+
+
+
+async def get_db():
     """
-    Dependency that provides a database session object and then closes the connection also.
-    SQLAlchemy session...
+    Provides an AsyncSession for each request.
 
-    this dependency is going to be injected into the endpoints...
-    and automatically handles cleanup when using yield.
+    FastAPI injects this dependency into endpoints.
+    The session is automatically closed when the
+    request completes.
     """
 
-    db = FakeDatabase() #creating the SessionLocal() object
-    
-    try:
-        yield db #yield from that SessionLocal() database
-
-    finally:
-        print("Database connection closed") #finally close the session
-
+    async with AsyncSession() as session : #will close by itself cuz of "with"
+        yield session #as function pauses till execution 
 
