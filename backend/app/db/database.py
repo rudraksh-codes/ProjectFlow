@@ -8,12 +8,12 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 
 #create async engine
-from sqlalchemy.ext.asyncio import create_async_engine 
+from sqlalchemy.ext.asyncio import create_async_engine
 
 engine = create_async_engine(
     DATABASE_URL,
     echo = True,
-    future = True
+    future = True #use SQLAlchemy 2.x functions...
 )
 
 
@@ -22,14 +22,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import sessionmaker
 
 AsyncSessionLocal = sessionmaker(
+    class_=AsyncSession,
     bind = engine,
-    class_= AsyncSession,
-    expire_on_commit= False
+    expire_on_commit=False
 )
-
-
-
-
 
 async def get_db():
     """
@@ -40,6 +36,6 @@ async def get_db():
     request completes.
     """
 
-    async with AsyncSession() as session : #will close by itself cuz of "with"
+    async with AsyncSessionLocal() as session : #will close by itself cuz of "with"
         yield session #as function pauses till execution 
 
