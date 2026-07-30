@@ -11,12 +11,12 @@ class Attachment(Base):
         primary_key=True
     )
 
-    filename = Mapped[str] = mapped_column(
+    filename : Mapped[str] = mapped_column(
         String(255),
         nullable=False
     )
 
-    file_path = Mapped[str] = mapped_column(
+    file_path : Mapped[str] = mapped_column(
         String(500),
         nullable=False 
     )

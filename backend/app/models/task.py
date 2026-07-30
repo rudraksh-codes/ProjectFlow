@@ -17,9 +17,8 @@ class Task(Base):
         nullable=False
     )
 
-    description: Mapped[str] = mapped_column(
-        Text,
-        nullable=False
+    description: Mapped[str | None] = mapped_column(
+        Text
     )
 
     status: Mapped[str] = mapped_column(
@@ -27,9 +26,10 @@ class Task(Base):
         default="todo"
     )
 
-    priority: Mapped[int] = mapped_column(
-        Integer,
-        default=3
+    priority: Mapped[str] = mapped_column(
+        String(10),
+        default="medium",
+        nullable=False 
     )
 
     due_date: Mapped[date] = mapped_column(
@@ -41,8 +41,18 @@ class Task(Base):
         nullable=False
     )
 
-    assignee_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id"),
+    assignee_id: Mapped[int | None] = mapped_column(
+        ForeignKey(
+            "users.id",
+            ondelete="SET NULL"
+        )
+    )
+
+    created_by_id: Mapped[int] = mapped_column(
+        ForeignKey(
+            "users.id",
+            ondelete="RESTRICT"
+        ),
         nullable=False
     )
 
@@ -64,4 +74,30 @@ class Task(Base):
     attachments = relationship(
         "Attachment",
         back_populates="task"
+    )
+
+    created_by = relationship(
+        "User",
+        back_populates="created_tasks",
+        foreign_keys=[created_by_id]
+    )
+
+    parent_task_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey(
+            "tasks.id",
+            ondelete="CASCADE",
+        )
+    )
+
+    parent = relationship(
+        "Task",
+        remote_side="Task.id",
+        back_populates="subtasks"
+    )
+
+    subtasks = relationship(
+        "Task",
+        back_populates="parent",
+        cascade="all, delete-orphan"
     )

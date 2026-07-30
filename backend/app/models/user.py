@@ -1,6 +1,6 @@
 from datetime import datetime, UTC
 
-from sqlalchemy import Boolean, String, DateTime
+from sqlalchemy import Boolean, String, DateTime, func, VARCHAR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -25,8 +25,13 @@ class User(Base) :
         nullable=False
     )
 
+    full_name: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False
+    )
+
     role: Mapped[str] = mapped_column(
-        String(50),
+        String(20),
         default="member",
         nullable=False
     )
@@ -38,22 +43,53 @@ class User(Base) :
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(UTC)
+        server_default=func.now(),
+        nullable=False
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(), #this is python dependent
+        nullable=False
     )
 
     owned_projects = relationship(
-        "Project", #name of python model
-        back_populates="owner" #project.owner is true as well, with user.projects
+        "ProjectMember", #name of python model
+        back_populates="user", 
+        cascade="all, delete-orphan"
+    )
+    
+    project_memberships = relationship(
+        "ProjectMember",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+
+    created_tasks = relationship(
+        "Task",
+        foreign_keys="Task.created_by_id",
+        back_populates="created_by"
     )
 
     assigned_tasks = relationship(
-        "Task", #user.tasks will be queried
-        back_populates="assignee" #task.assignee will also be queried
+        "Task",
+        foreign_keys="Task.assignee_id",
+        back_populates="assignee"
     )
 
     comments = relationship(
-        "Comment", #user.comments will be queried
-        back_populates="user" #comment.user will also be queried
+        "Comment",
+        back_populates="user"
     )
 
-    
+    uploaded_attachments = relationship(
+        "Attachment",
+        back_populates="uploaded_by"
+    )
+
+    # conversations = relationship(
+    #     "Conversation,
+    #     back_populates="user"
+    # )
+
